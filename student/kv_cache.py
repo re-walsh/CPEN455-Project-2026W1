@@ -12,7 +12,6 @@ Run the tests with:  python -m pytest tests/test_kv_cache.py -q
 """
 import torch
 import torch.nn.functional as F
-import math
 from torch.nn.attention.bias import causal_lower_right  # noqa: F401
 
 
@@ -69,7 +68,7 @@ def cached_attention(attn, x, cache, layer):
     K, V = cache.append(layer, k, v)
     # same attention call as nanoGPT's original forward
     # Mutant 4: is_causal should use a lower_right matrix to ensure that new queries attend to all previous keys and values
-    mask = causal_lower_right(q.size(2),K.size(2))
+    mask = torch.ones(size=(q.size(2),K.size(2)),dtype=torch.bool,device=K.device).tril(K.size(2)-q.size(2))
     y = F.scaled_dot_product_attention(q, K, V, is_causal=False,attn_mask=mask) 
     # Mutant 7: missing transpose to swap T and C.
     y = y.transpose(1,2).contiguous().view(B, T, C)  # re-assemble all head outputs side by side
@@ -116,8 +115,8 @@ def generate_with_cache(model, idx, max_new_tokens, greedy=True, temperature=1.0
     # TODO: (2.3)
     max_len = model.config.block_size
     B = idx.size(0)
-    dtype = model.dtype
-    device = model.device
+    dtype = model.transformer.wte.weight.dtype
+    device = idx.device
     cache = new_cache(model,B,max_len,device,dtype)
 
     for i in range(max_new_tokens):
@@ -143,18 +142,16 @@ def generate_window(model, idx, max_new_tokens, window=256, greedy=True):
     # TODO (Part 2.5)
     max_len = model.config.block_size
     B = idx.size(0)
-    dtype = model.dtype
-    device = model.device
+    dtype = model.transformer.wte.weight.dtype
+    device = idx.device
     cache = new_cache(model,B,max_len,device,dtype)
-
-    # chunks = math.ceil(idx.size(1) / window)
 
     for i in range(max_new_tokens):
         # Get logits and add to cache
         if i == 0: # Prefill last window cache entries
             if idx.size(1) > window:
                 start = idx.size(1) - window
-                cache.n = window 
+                cache.n = start 
                 cache.pos = start
             logits = forward_with_cache(model,idx[:,-window:],cache)
         else:

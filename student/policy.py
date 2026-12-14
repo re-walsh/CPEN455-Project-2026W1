@@ -95,7 +95,6 @@ class H2O(CachePolicy):
         if pos.shape[-1] <= cap:
             return None
 
-
         s = self.scores(layer,k,v,pos,probe)
         
         return topk_keep(s, pos, cap-self.interval + 1, self.sink, self.recent)
