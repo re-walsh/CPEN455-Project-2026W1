@@ -140,7 +140,7 @@ class MyPolicy(StreamingLLM):
         # Now divide by their position so that coming first doesn't inherently
         # give a big advantage
         mass = attention.sum(2)
-        mass_adj = torch.mul(mass, pos*0.5)
+        mass_adj = torch.div(mass, pos)
         return mass_adj
 
     def on_step(self, layer, k, v, pos, step, probe):
