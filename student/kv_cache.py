@@ -12,6 +12,7 @@ Run the tests with:  python -m pytest tests/test_kv_cache.py -q
 """
 import torch
 import torch.nn.functional as F
+import math
 from torch.nn.attention.bias import causal_lower_right  # noqa: F401
 
 
@@ -29,23 +30,31 @@ class KVCache:
         self.n = 0
         self.pos = 0
 
+
     def append(self, layer, k, v):
         """Store k, v ([B, H, T, D]) for T new tokens after the `self.n` cached ones and return
         (K, V) holding all tokens of this layer, [B, H, n + T, D]. Do not change self.n here:
         `advance` does that once, after the last layer."""
-        T = k.shape[2]
+        B,H,T,D = k.shape 
         self.k[layer][:, :, self.n:self.n + T] = k
         self.v[layer][:, :, self.n:self.n + T] = v
-        return self.k[layer][:, :, :self.n + T - 1], self.v[layer][:, :, :self.n + T - 1]
+        return self.k[layer][:, :, :self.n + T ], self.v[layer][:, :, :self.n + T ] # Mutant 2, originally subtracted 1
 
     def advance(self, T):
+        # if not self.windowed or self.window - T > self.n: 
         self.n += T
         self.pos += T
 
     def evict_to(self, window):
         """Keep only the `window` most recent tokens in every layer (used by generate_window)."""
-        # TODO (Part 2.5)
-        raise NotImplementedError
+        # TODO (2.3)
+        if self.n <= window:
+            return
+        s = self.n - window
+        for layer in range(len(self.k)):
+            self.k[layer][:, :, :window] = self.k[layer][:, :, s:self.n].clone()
+            self.v[layer][:, :, :window] = self.v[layer][:, :, s:self.n].clone()
+        self.n = window
 
 
 def cached_attention(attn, x, cache, layer):
@@ -53,15 +62,17 @@ def cached_attention(attn, x, cache, layer):
 
     attn: a nanoGPT CausalSelfAttention module; x: [B, T, C] for the T new tokens."""
     B, T, C = x.size()
-    q, k, v = attn.c_attn(x).split(attn.n_embd, dim=2)
+    q, k, v = attn.c_attn(x).split(attn.n_embd, dim=2) 
     k = k.view(B, T, attn.n_head, C // attn.n_head).transpose(1, 2)  # (B, nh, T, hs)
     q = q.view(B, T, attn.n_head, C // attn.n_head).transpose(1, 2)
     v = v.view(B, T, attn.n_head, C // attn.n_head).transpose(1, 2)
     K, V = cache.append(layer, k, v)
-
     # same attention call as nanoGPT's original forward
-    y = F.scaled_dot_product_attention(q, K, V, is_causal=True)
-    y = y.contiguous().view(B, T, C)  # re-assemble all head outputs side by side
+    # Mutant 4: is_causal should use a lower_right matrix to ensure that new queries attend to all previous keys and values
+    mask = causal_lower_right(q.size(2),K.size(2))
+    y = F.scaled_dot_product_attention(q, K, V, is_causal=False,attn_mask=mask) 
+    # Mutant 7: missing transpose to swap T and C.
+    y = y.transpose(1,2).contiguous().view(B, T, C)  # re-assemble all head outputs side by side
     return attn.c_proj(y)
 
 
@@ -70,11 +81,12 @@ def forward_with_cache(model, idx, cache):
     tr = model.transformer
     T = idx.shape[1]
     assert cache.pos + T <= model.config.block_size, "GPT-2 has only 1,024 position embeddings"
-    pos = torch.arange(cache.n, cache.n + T, dtype=torch.long, device=idx.device)
+    pos = torch.arange(cache.pos, cache.pos + T, dtype=torch.long, device=idx.device) # Mutant 3 was using cache.n not cache.pos
     x = tr.wte(idx) + tr.wpe(pos)
     for layer, block in enumerate(tr.h):
         x = x + cached_attention(block.attn, block.ln_1(x), cache, layer)
         x = x + block.mlp(block.ln_2(x))
+    x = tr.ln_f(x) # Mutant 1 - ln_f was missing
     cache.advance(T)
     return model.lm_head(x)
 
@@ -84,10 +96,11 @@ def _next_token(logits, greedy, temperature, top_k):
     from the `top_k` most likely tokens (all tokens if top_k is None)."""
     if greedy:
         return logits.argmax(-1, keepdim=True)
-    logits = logits * temperature
+    logits = logits / temperature # Mutant 5 : Temperature was being multiplied, not divided
     if top_k is not None:
         v, _ = torch.topk(logits, min(top_k, logits.size(-1)))
-        logits[logits < v[:, [0]]] = -float("Inf")
+        # Mutant 6 : Was indexing at 0, not -1, which only takes the best score, not the k-best
+        logits[logits < v[:, [-1]]] = -float("Inf") 
     return torch.multinomial(F.softmax(logits, dim=-1), num_samples=1)
 
 
@@ -100,8 +113,27 @@ def new_cache(model, batch_size, max_len, device, dtype):
 def generate_with_cache(model, idx, max_new_tokens, greedy=True, temperature=1.0, top_k=None):
     """Prefill the prompt idx [B, T0] once, then feed one token per step.
     Returns [B, T0 + max_new_tokens], like GPT.generate. Use _next_token to pick tokens."""
-    # TODO (Part 2.3)
-    raise NotImplementedError
+    # TODO: (2.3)
+    max_len = model.config.block_size
+    B = idx.size(0)
+    dtype = torch.float
+    device = idx.device
+    cache = new_cache(model,B,max_len,device,dtype)
+
+    for i in range(max_new_tokens):
+        if i == 0:
+            # Make sure to prefill in first iteration
+            logits = forward_with_cache(model,idx,cache)
+        else:
+            # Get logits and store k and v in cache after computing.
+            logits = forward_with_cache(model,idx[:,-1:],cache)
+
+        # Get logits from new token
+        idx_next = _next_token(logits[:,-1,:],greedy,temperature,top_k)
+        # append sampled index to the running sequence and continue
+        idx = torch.cat((idx, idx_next), dim=1)
+
+    return idx
 
 
 @torch.no_grad()
@@ -109,4 +141,31 @@ def generate_window(model, idx, max_new_tokens, window=256, greedy=True):
     """generate_with_cache, but the cache keeps only the `window` most recent tokens.
     New tokens keep their true absolute positions (cache.pos), not the cache length."""
     # TODO (Part 2.5)
-    raise NotImplementedError
+    max_len = model.config.block_size
+    B = idx.size(0)
+    dtype = torch.float
+    device = idx.device
+    cache = new_cache(model,B,max_len,device,dtype)
+
+    # chunks = math.ceil(idx.size(1) / window)
+
+    for i in range(max_new_tokens):
+        # Get logits and add to cache
+        if i == 0: # Prefill last window cache entries
+            if idx.size(1) > window:
+                start = idx.size(1) - window
+                cache.n = window 
+                cache.pos = start
+            logits = forward_with_cache(model,idx[:,-window:],cache)
+        else:
+            if cache.n >= window:
+                cache.evict_to(window - 1) # minus 1 so there is space for next entry
+            # Get logits and store k and v in cache after computing.
+            logits = forward_with_cache(model,idx[:,-1:],cache)
+
+        # Get logits from new token
+        idx_next = _next_token(logits=logits[:,-1,:],greedy=greedy, temperature=1.0,top_k=None) # Copy temp and top_k from generate_with_cache
+        # append sampled index to the running sequence and continue
+        idx = torch.cat((idx, idx_next), dim=1)
+
+    return idx

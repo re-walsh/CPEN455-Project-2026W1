@@ -29,9 +29,9 @@ def topk_keep(scores, pos, budget, sink=4, recent=32):
     """
     assert sink + recent <= budget, "sinks and recent tokens must fit in the budget"
     m = min(budget, pos.shape[-1])
-    s = scores.float().masked_fill(pos < 0, float("-inf"))
-    newest = torch.full_like(pos[..., :1], pos.shape[-1] - 1)
-    protected = ((pos >= 0) & (pos < sink)) | (pos > newest - recent)
+    s = scores.float().masked_fill(pos < 0, float("-inf")) 
+    newest = pos.max(dim=-1,keepdim=True)[0] # Mutant 8: was calculating newest by getting the number of slots, not the max slot pos 
+    protected = ((pos >= 0) & (pos < sink)) | ((pos >= 0)& (pos > newest - recent)) # Mutant 9: Newest wasn't checked for pos >=0
     s = s.masked_fill(protected, float("inf"))
     return s.topk(m, dim=-1).indices.sort(dim=-1).values
 
@@ -82,13 +82,25 @@ class H2O(CachePolicy):
         """Importance of every cached slot, [B, H, L]: the attention mass it received from the
         last `window` queries. probe(w) returns those attention probabilities, [B, H, w, L]."""
         # TODO (Part 3)
-        raise NotImplementedError
+        attention = probe(self.probe_window)
+
+        return attention.sum(2)
 
     def on_step(self, layer, k, v, pos, step, probe):
         """Return None while the cache is within capacity. When it overflows, keep the sinks,
         the `recent` newest tokens and the top scorers, cutting it to capacity − interval + 1."""
         # TODO (Part 3)
-        raise NotImplementedError
+        cap = self.layer_capacity(layer)
+
+        if pos.shape[-1] <= cap:
+            return None
+
+
+        s = self.scores(layer,k,v,pos,probe)
+        
+        return topk_keep(s, pos, cap-self.interval + 1, self.sink, self.recent)
+        
+        
 
 
 # ---------------------------------------------------------------------------------------
@@ -101,6 +113,31 @@ class MyPolicy(StreamingLLM):
     Replace it with your H2O and improve it."""
 
     name = "my_policy"
+    def __init__(self, budget, model_cfg, sink=4, recent=32, window=8, interval=8, **kwargs):
+        super().__init__(budget, model_cfg)
+        self.sink, self.recent, self.window, self.interval = sink, recent, window, interval
+        self.probe_window = window
 
+    def scores(self, layer, k, v, pos, probe):
+        """Importance of every cached slot, [B, H, L]: the attention mass it received from the
+        last `window` queries. probe(w) returns those attention probabilities, [B, H, w, L]."""
+        # TODO (Part 3)
+        attention = probe(self.probe_window)
+
+        return attention.sum(2)
+
+    def on_step(self, layer, k, v, pos, step, probe):
+        """Return None while the cache is within capacity. When it overflows, keep the sinks,
+        the `recent` newest tokens and the top scorers, cutting it to capacity − interval + 1."""
+        # TODO (Part 3)
+        cap = self.layer_capacity(layer)
+
+        if pos.shape[-1] <= cap:
+            return None
+        
+
+        s = self.scores(layer,k,v,pos,probe)
+        
+        return topk_keep(s, pos, cap-self.interval + 1, self.sink, self.recent)
 
 POLICIES = {"FullCache": FullCache, "Window": Window, "StreamingLLM": StreamingLLM, "H2O": H2O, "MyPolicy": MyPolicy}

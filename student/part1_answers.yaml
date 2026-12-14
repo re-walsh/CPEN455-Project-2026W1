@@ -1,19 +1,104 @@
 # Part 1: concept check. Numeric answers are autograded; give short derivations in the
 # `explanation` fields (graded by rubric). Use integers for byte counts, no units.
 
+# Give the dimensions and dimension names of one GPT-2-medium layer's key cache after 300 tokens at batch size 8.
 q1_key_cache_shape:            # one layer's key cache, gpt2-medium, 300 tokens, batch 8
-  shape: [0, 0, 0, 0]          # TODO
-  dims: [TODO, TODO, TODO, TODO]
+  shape: [8, 16, 300, 64]          
+  dims: [B, H, T, D]
+# Name descriptions: Batch size, number of heads, number of tokens, head size
 
+# Derive total KV-cache memory and evaluate it for GPT-2-medium at L = 1,024, B = 64 and fp16. 
+# Find the cache token budget whose memory equals vanilla generation's approximate 12·B·L·d·2 activation bytes. 
+# Give integer byte counts and explain units.
 q2_kv_memory:
-  bytes: 0                     # TODO: KV bytes for gpt2-medium, L = 1024, B = 64, fp16
-  break_even_budget: 0         # TODO: budget whose memory equals vanilla's ~12·B·T·d·2 bytes
+  bytes: 6442450944            # TODO: KV bytes for gpt2-medium, L = 1024, B = 64, fp16
+  break_even_budget: 192         # TODO: budget whose memory equals vanilla's ~12·B·T·d·2 bytes
   explanation: >
-    TODO
+    To find the total KV-cache memory, we first find the memory per layer. 
 
+    Then, for 1 layer, we calculate the bytes used (noting fp16 gives us 2 bytes per parameter): 
+    layer_bytes = 2*(B*H*T*D) = 2*(64*16*1024*64) = 134,217,728 bytes per layer for a key cache. 
+
+    We also note that we need both a key and a value cache so this number is doubled = 268435456 B/layer.
+
+    Then, for Layers = 24 (GPT-2-Medium) we have 24 layers * 268,435,456 B/layer = 6,442,450,944 B of cache memory
+    In variables, this is Layers * (B*H*L*D) * 4 = Layers * (B*d*L) * 4.
+
+
+    Now, for vanilla, we assume that vanilla generation takes 12*B*T*d*2 bytes, and that d = num_heads * head_dimension = 16*64 = 1024.
+    So, we get 12*64*1024*1024*2 = 1,610,612,736 activation byte, for the same batch size and length.
+
+    This is 1/4 the bytes of the total KV cache memory we computed. So, if we cut the token budget to 1/4, since cache memory changes 
+    linearly with it, then we will get a cache memory equivalent to vanillas activation bytes.
+
+    Thus the budget = 1024 / 4 = 256 tokens.
+
+
+# Why cache keys and values, but not queries?
 q3_why_not_queries: >
-  TODO
+  We cache keys and values, but not queries because a transformer decoder uses keys and values
+  from previous tokens, combined with the query of the new token to predict 
+  what the next token it should generate is. Since the relevant query chnages with every decoding step, there
+  is no point caching it, but since we will re-use each key and value (we have to multiply all keys and values with each
+  new query) we should save those.
 
+# Derive the leading-order total attention FLOPs for generating T tokens with and without a cache. 
+# State assumptions and exclude non-attention operations.
 q4_attention_flops: >
-  TODO
+  For softmax, we assume that calling row-wise softmax on a n*m matrix caches the sum of exponents of each row, so that each
+  row's denominator is only computed once. This results in 2*m exponent operations (one for each numerator, and m for the whole denominator),
+  m-1 additions (to compute the denominator), and m divisions. This results in 4*m - 1 operations per row, and thus 4*n*m - n FLOPS 
+  for a whole matrix. 
+
+  For matrix multiplication, we can see that multiplying matricies with dimensions a*b and b*c gives a*b dot products, each of which 
+  have b multilications, and b-1 additions, so a matric multiplication gives a*c*(2b-1) FLOPS.
+
+  Calculating q, K and V requires 3 matrix multiplications. 
+  Since the q, k and v weight matricies are n_embd * d_h, where d_h is the head size,
+  and the new query, key and value are all 1*n_embd, this is 3*1*d_h*(2*n_embd -1) FLOPS, and 
+  gives a 1*d_h vector for q and matricies of size T*d_h for K and V (by appending the new row).
+
+  Without caching, this needs to happen for every value of T, giving 3*T*d_h*(2*n_embd -1) FLOPS,
+  and 3 matricies of size T*d_h
+
+  To calculate the new attention output, we do softmax((q_t @ K_t.transpose) / sqrt(d_h)) @ V_t
+
+  Now, for a cached implementation, for q of size 1*d_h, and K, V, each of size T*d_h...
+
+  q_t @ K_t.transpose gives 1*T*(2*d_h -1) -1 FLOPS, and outputs a vector of size T
+  The division gives another T FLOPS. 
+  Then, running softmax on a size T vector gives 4*T - 1 FLOPS. 
+  Finally, another matrix multiplication with V_t gives 1*d_h*(2*T-1) FLOPS.
+
+  for an uncached implementation, for q, K, V, all of size T*d_h 
+
+  q_t @ K_t.transpose gives T*T*(2*d_h -1) FLOPS, and outputs a matrix of size T*T
+  The division gives another T*T FLOPS. 
+  Then, running softmax on a size T*T matrix gives 4*T*T - T FLOPS. 
+  Finally, another matrix multiplication with V_t gives T*d_h*(2*T-1) FLOPS.
+
+  Summing all operations gives (in FLOPS per layer per batch):
+  [3*1*d_h*(2*n_embd -1)] + [1*T*(2*d_h -1) -1] + [T] + [4*T - 1] + [1*d_h*(2*T-1)] for cached.
+  [3*T*d_h*(2*n_embd -1)] + [T*T*(2*d_h -1) -1] + [T*T] + [4*T*T - T] + [T*d_h*(2*T-1)] for uncached.
+
+  Now, converting to big O notation, and accounting for batch size, layers, and number of heads
+  we have:
+  O(B*layers*num_heads*T) for cached
+  O(B*layers*num_heads*T^2) for uncached.
+
+  Now, this has to happen for all t from 1 to T. 
+  We note that from 1 to T, SUM(n) = T*(T+1)/2 = O(T^2)
+  and SUM(n^2) = T*(T+1)*(2T+1)/6 = O(T^3)
+
+  Thus, we have 
+  O(B*layers*num_heads*T^2) for cached
+  O(B*layers*num_heads*T^3) for uncached.
+
+  Or (only considering T and B):
+  O(B*T^2) for cached
+  O(B*T^3) for uncached.
+
+
+
+
 
