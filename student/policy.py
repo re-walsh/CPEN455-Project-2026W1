@@ -122,8 +122,12 @@ class MyPolicy(StreamingLLM):
         last `window` queries. probe(w) returns those attention probabilities, [B, H, w, L]."""
         # TODO (Part 3)
         attention = probe(self.probe_window)
-
-        return attention.sum(2)
+        # Collect how much each of the last slots were attended to
+        mass = attention.sum(2)
+        # Now divide by their position so that coming first doesn't inherently
+        # give a big advantage
+        mass_adj = torch.div(mass, pos)
+        return mass_adj
 
     def on_step(self, layer, k, v, pos, step, probe):
         """Return None while the cache is within capacity. When it overflows, keep the sinks,
