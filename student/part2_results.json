@@ -6,7 +6,7 @@
  "weights_gib": 0.6609096527099609,
  "environment": {
   "python": "3.11.18",
-  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
   "packages": {
    "numpy": "2.4.6",
    "tiktoken": "0.14.0",
@@ -20,7 +20,7 @@
   "cudnn": 91002,
   "device": "cuda",
   "dtype": "torch.float16",
-  "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU",
+  "gpu": "Tesla T4",
   "environment": {
    "CPEN455_DTYPE": "float16",
    "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
@@ -38,8 +38,8 @@
   {
    "batch": 1,
    "method": "vanilla",
-   "seconds": 19.3558041780052,
-   "tokens_per_s": 26.452013839952293,
+   "seconds": 8.518958977000011,
+   "tokens_per_s": 60.10124023162077,
    "peak_mem_gib": 0.7078380584716797,
    "mem_above_weights_gib": 0.04692840576171875,
    "gflops_per_token": 48.7490048,
@@ -65,8 +65,8 @@
   {
    "batch": 1,
    "method": "full_cache",
-   "seconds": 8.136047164996853,
-   "tokens_per_s": 62.929822015135535,
+   "seconds": 7.741138486999944,
+   "tokens_per_s": 66.14014215865348,
    "peak_mem_gib": 0.7920284271240234,
    "mem_above_weights_gib": 0.1311187744140625,
    "gflops_per_token": 2.118828992,
@@ -92,8 +92,8 @@
   {
    "batch": 1,
    "method": "window_256",
-   "seconds": 8.42077232900192,
-   "tokens_per_s": 60.80202385197193,
+   "seconds": 7.006170501999804,
+   "tokens_per_s": 73.07843847846087,
    "peak_mem_gib": 0.7920284271240234,
    "mem_above_weights_gib": 0.1311187744140625,
    "gflops_per_token": 2.118828992,
@@ -119,8 +119,8 @@
   {
    "batch": 16,
    "method": "vanilla",
-   "seconds": 282.6081371379987,
-   "tokens_per_s": 28.987134209797407,
+   "seconds": 111.34092006700007,
+   "tokens_per_s": 73.57582454923504,
    "peak_mem_gib": 0.9067506790161133,
    "mem_above_weights_gib": 0.24584102630615234,
    "gflops_per_token": 48.7490048,
@@ -146,8 +146,8 @@
   {
    "batch": 16,
    "method": "full_cache",
-   "seconds": 11.25575841999671,
-   "tokens_per_s": 727.8052437094145,
+   "seconds": 7.922746099000051,
+   "tokens_per_s": 1033.9849210911773,
    "peak_mem_gib": 2.2900471687316895,
    "mem_above_weights_gib": 1.6291375160217285,
    "gflops_per_token": 2.118828992,
@@ -173,8 +173,8 @@
   {
    "batch": 16,
    "method": "window_256",
-   "seconds": 19.3202086329984,
-   "tokens_per_s": 424.0119843223785,
+   "seconds": 8.717349152999986,
+   "tokens_per_s": 939.7352172341069,
    "peak_mem_gib": 2.2900471687316895,
    "mem_above_weights_gib": 1.6291375160217285,
    "gflops_per_token": 2.118828992,
