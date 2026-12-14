@@ -116,8 +116,8 @@ def generate_with_cache(model, idx, max_new_tokens, greedy=True, temperature=1.0
     # TODO: (2.3)
     max_len = model.config.block_size
     B = idx.size(0)
-    dtype = torch.float
-    device = idx.device
+    dtype = model.dtype
+    device = model.device
     cache = new_cache(model,B,max_len,device,dtype)
 
     for i in range(max_new_tokens):
@@ -143,8 +143,8 @@ def generate_window(model, idx, max_new_tokens, window=256, greedy=True):
     # TODO (Part 2.5)
     max_len = model.config.block_size
     B = idx.size(0)
-    dtype = torch.float
-    device = idx.device
+    dtype = model.dtype
+    device = model.device
     cache = new_cache(model,B,max_len,device,dtype)
 
     # chunks = math.ceil(idx.size(1) / window)
