@@ -123,7 +123,10 @@ class MyPolicy(StreamingLLM):
         # TODO (Part 3)
         attention = probe(self.probe_window)
         # Collect how much each of the last slots were attended to
-        mass_adj = attention.max(2)[0]
+        alpha = 0.5
+        vip = attention.max(2)[0]
+        avg = attention.mean(2)
+        mass_adj = alpha*vip + avg
         # Now divide by their position so that coming first doesn't inherently
         # give a big advantage
         # mass_adj = torch.div(mass, pos)
