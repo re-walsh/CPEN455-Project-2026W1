@@ -131,15 +131,16 @@ class MyPolicy(StreamingLLM):
         # mass_adj = alpha*vip + avg
 
         # VIP elder Policy
-        vip = attention.max(2)[0]
-        # Now divide by their position so that coming first doesn't inherently
-        # give a big advantage
-        mass_adj = torch.div(vip, pos)
+        # vip = attention.max(2)[0]
+        # # Now divide by their position so that coming first doesn't inherently
+        # # give a big advantage
+        # mass_adj = torch.div(vip, pos)
 
         # Elder Policy
         # Now divide by their position so that coming first doesn't inherently
         # give a big advantage
-        # mass_adj = torch.div(mass, pos)
+        mass = attention.sum(2)
+        mass_adj = torch.div(mass, pos)
         return mass_adj
 
     def on_step(self, layer, k, v, pos, step, probe):
