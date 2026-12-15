@@ -1,0 +1,842 @@
+{
+ "meta": {
+  "policy": "MyPolicy",
+  "policy_config": {
+   "sink": 4,
+   "recent": 32,
+   "window": 8,
+   "interval": 8
+  },
+  "split": "cbt-test",
+  "n_items": 2494,
+  "reference_config": {
+   "StreamingLLM": {
+    "sink": 4
+   },
+   "H2O": {
+    "sink": 4,
+    "recent": 32,
+    "window": 8,
+    "interval": 8
+   }
+  },
+  "n_questions": 2494,
+  "seed": null,
+  "budgets": [
+   64,
+   128,
+   256
+  ],
+  "device": "cuda",
+  "dtype": "torch.float16",
+  "gpu": "Tesla T4",
+  "torch": "2.14.1+cu126",
+  "ckpt": "gpt2-medium.pt",
+  "ckpt_sha256": "5150bf3d1d40f82dc42334d0c747db20a0e1c7157a74ee5c9119dc9f8d4c101c",
+  "harness_git": "e8fd2653cc7742fbf29d142f60bae4b56385f2f0",
+  "environment": {
+   "python": "3.11.18",
+   "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+   "packages": {
+    "numpy": "2.4.6",
+    "tiktoken": "0.14.0",
+    "pyyaml": "6.0.3",
+    "pytest": "9.1.1",
+    "matplotlib": "3.11.2",
+    "torch": "2.14.1+cu126"
+   },
+   "torch": "2.14.1+cu126",
+   "cuda": "12.6",
+   "cudnn": 91002,
+   "device": "cuda",
+   "dtype": "torch.float16",
+   "gpu": "Tesla T4",
+   "environment": {
+    "CPEN455_DTYPE": "float16",
+    "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+    "PYTHONHASHSEED": "0",
+    "OMP_NUM_THREADS": "4",
+    "MKL_NUM_THREADS": "4",
+    "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:False"
+   },
+   "uv_lock_sha256": "5a88b216f34a9b56c026a4e2031fb936dc582462fef6ca07e7ea08f692abfcd6",
+   "ckpt": "gpt2-medium.pt",
+   "ckpt_sha256": "5150bf3d1d40f82dc42334d0c747db20a0e1c7157a74ee5c9119dc9f8d4c101c",
+   "ckpt_state_sha256": "1273535ac5bd701791b1969977b4d10e287baa68e18383d146a5a6b70cea9ede"
+  },
+  "time": "2026-12-14 22:42:28"
+ },
+ "rows": {
+  "window": {
+   "budgets": {
+    "64": {
+     "Q": 0.12802607076350092,
+     "Acc": 0.11026463512429832,
+     "Acc_full": 0.8612670408981555,
+     "n_active": 2494,
+     "active_from": 66,
+     "scored_from": 66,
+     "Q_ci95": [
+      0.11457848160223567,
+      0.14119291705498602
+     ],
+     "dLL": 158.7432137134275,
+     "dNLL": 5.907672602128111,
+     "Acc_by_kind": {
+      "NE": {
+       "n": 2494,
+       "Acc": 0.11026463512429832,
+       "Acc_full": 0.8612670408981555
+      }
+     },
+     "inactive_max_dnll": 0.12240982055664062,
+     "inactive_mean_dnll": 0.0024000004643576385,
+     "throughput": {
+      "tokens_per_s": 2144.0537045921506,
+      "ms_per_step": 29.8499985625007,
+      "gflops_per_token": 0.713295872,
+      "policy_gflops_per_token": 0.0,
+      "model_gflops_per_token": 0.713295872,
+      "cache_len": 64,
+      "analytic_gflops_per_token": 0.713295872,
+      "peak_mem_gib": 1.6846728324890137,
+      "kv_buffer_gib": 0.75,
+      "weights_gib": 0.6609096527099609,
+      "times_s": [
+       15.844230622000396,
+       15.283199264000359,
+       15.195406028000434
+      ]
+     },
+     "latency": {
+      "tokens_per_s": 40.28507617708079,
+      "ms_per_step": 24.823088222653666,
+      "gflops_per_token": 0.713295872,
+      "policy_gflops_per_token": 0.0,
+      "model_gflops_per_token": 0.713295872,
+      "cache_len": 64,
+      "analytic_gflops_per_token": 0.713295872,
+      "peak_mem_gib": 0.7076730728149414,
+      "kv_buffer_gib": 0.01171875,
+      "weights_gib": 0.6609096527099609,
+      "times_s": [
+       12.606116279999696,
+       12.719042713000817,
+       12.709421169998677
+      ]
+     },
+     "R": 1.0
+    },
+    "128": {
+     "Q": 0.13594040968342644,
+     "Acc": 0.11708099438652766,
+     "Acc_full": 0.8612670408981555,
+     "n_active": 2494,
+     "active_from": 130,
+     "scored_from": 130,
+     "Q_ci95": [
+      0.12220149253731344,
+      0.15151515151515152
+     ],
+     "dLL": 160.5269512707844,
+     "dNLL": 5.69035090721029,
+     "Acc_by_kind": {
+      "NE": {
+       "n": 2494,
+       "Acc": 0.11708099438652766,
+       "Acc_full": 0.8612670408981555
+      }
+     },
+     "inactive_max_dnll": 0.12447881698608398,
+     "inactive_mean_dnll": 0.001335029642616569,
+     "throughput": {
+      "tokens_per_s": 1380.0098730566876,
+      "ms_per_step": 46.37647979883042,
+      "gflops_per_token": 0.719587328,
+      "policy_gflops_per_token": 0.0,
+      "model_gflops_per_token": 0.719587328,
+      "cache_len": 128,
+      "analytic_gflops_per_token": 0.719587328,
+      "peak_mem_gib": 1.6977171897888184,
+      "kv_buffer_gib": 0.755859375,
+      "weights_gib": 0.6609096527099609,
+      "times_s": [
+       25.103736726001443,
+       23.69041233399912,
+       23.744757657001173
+      ]
+     },
+     "latency": {
+      "tokens_per_s": 41.02705540708201,
+      "ms_per_step": 24.3741596874969,
+      "gflops_per_token": 0.719587328,
+      "policy_gflops_per_token": 0.0,
+      "model_gflops_per_token": 0.719587328,
+      "cache_len": 128,
+      "analytic_gflops_per_token": 0.719587328,
+      "peak_mem_gib": 0.7077760696411133,
+      "kv_buffer_gib": 0.011810302734375,
+      "weights_gib": 0.6609096527099609,
+      "times_s": [
+       12.494366655999329,
+       12.404750303998298,
+       12.479569759998412
+      ]
+     },
+     "R": 1.0
+    },
+    "256": {
+     "Q": 0.29576771653543305,
+     "Acc": 0.25509337860780984,
+     "Acc_full": 0.8624787775891342,
+     "n_active": 2356,
+     "active_from": 258,
+     "scored_from": 258,
+     "Q_ci95": [
+      0.2760942760942761,
+      0.3173124080431584
+     ],
+     "dLL": 146.2784050101136,
+     "dNLL": 5.022819603300902,
+     "Acc_by_kind": {
+      "NE": {
+       "n": 2356,
+       "Acc": 0.25509337860780984,
+       "Acc_full": 0.8624787775891342
+      }
+     },
+     "inactive_max_dnll": 0.13330745697021484,
+     "inactive_mean_dnll": 0.0006797850611256805,
+     "throughput": {
+      "tokens_per_s": 802.9892445982911,
+      "ms_per_step": 79.70218833007792,
+      "gflops_per_token": 0.731276288,
+      "policy_gflops_per_token": 0.0,
+      "model_gflops_per_token": 0.731276288,
+      "cache_len": 256,
+      "analytic_gflops_per_token": 0.731276288,
+      "peak_mem_gib": 2.46498441696167,
+      "kv_buffer_gib": 1.505859375,
+      "weights_gib": 0.6609096527099609,
+      "times_s": [
+       41.53170119100105,
+       39.91240392400141,
+       40.80752042499989
+      ]
+     },
+     "latency": {
+      "tokens_per_s": 44.76618840566339,
+      "ms_per_step": 22.338287792969425,
+      "gflops_per_token": 0.731276288,
+      "policy_gflops_per_token": 0.0,
+      "model_gflops_per_token": 0.731276288,
+      "cache_len": 256,
+      "analytic_gflops_per_token": 0.731276288,
+      "peak_mem_gib": 0.7198610305786133,
+      "kv_buffer_gib": 0.023529052734375,
+      "weights_gib": 0.6609096527099609,
+      "times_s": [
+       11.437203350000345,
+       11.418447177999042,
+       11.51148057499995
+      ]
+     },
+     "R": 1.0
+    }
+   },
+   "error": null,
+   "score": 0.1865780656607868
+  },
+  "StreamingLLM": {
+   "budgets": {
+    "64": {
+     "Q": 0.46042830540037244,
+     "Acc": 0.39655172413793105,
+     "Acc_full": 0.8612670408981555,
+     "n_active": 2494,
+     "active_from": 66,
+     "scored_from": 66,
+     "Q_ci95": [
+      0.43776029615918555,
+      0.48285449490268767
+     ],
+     "dLL": 59.10008789707235,
+     "dNLL": 2.32085865774659,
+     "Acc_by_kind": {
+      "NE": {
+       "n": 2494,
+       "Acc": 0.39655172413793105,
+       "Acc_full": 0.8612670408981555
+      }
+     },
+     "inactive_max_dnll": 0.12240982055664062,
+     "inactive_mean_dnll": 0.0024000004643576385,
+     "throughput": {
+      "tokens_per_s": 2054.875913534194,
+      "ms_per_step": 31.145432957032426,
+      "gflops_per_token": 0.713295872,
+      "policy_gflops_per_token": 0.0,
+      "model_gflops_per_token": 0.713295872,
+      "cache_len": 64,
+      "analytic_gflops_per_token": 0.713295872,
+      "peak_mem_gib": 1.6846728324890137,
+      "kv_buffer_gib": 0.75,
+      "weights_gib": 0.6609096527099609,
+      "times_s": [
+       16.09375360500053,
+       15.946461674000602,
+       15.941250128998945
+      ]
+     },
+     "latency": {
+      "tokens_per_s": 33.255594859933595,
+      "ms_per_step": 30.070128175779587,
+      "gflops_per_token": 0.713295872,
+      "policy_gflops_per_token": 0.0,
+      "model_gflops_per_token": 0.713295872,
+      "cache_len": 64,
+      "analytic_gflops_per_token": 0.713295872,
+      "peak_mem_gib": 0.7076730728149414,
+      "kv_buffer_gib": 0.01171875,
+      "weights_gib": 0.6609096527099609,
+      "times_s": [
+       15.567125995999959,
+       15.395905625999148,
+       15.392250394001167
+      ]
+     },
+     "R": 0.9584069228923907
+    },
+    "128": {
+     "Q": 0.46089385474860334,
+     "Acc": 0.39695268644747395,
+     "Acc_full": 0.8612670408981555,
+     "n_active": 2494,
+     "active_from": 130,
+     "scored_from": 130,
+     "Q_ci95": [
+      0.4392956441149212,
+      0.48269410664172124
+     ],
+     "dLL": 68.33362264757484,
+     "dNLL": 2.6706074861054527,
+     "Acc_by_kind": {
+      "NE": {
+       "n": 2494,
+       "Acc": 0.39695268644747395,
+       "Acc_full": 0.8612670408981555
+      }
+     },
+     "inactive_max_dnll": 0.12447881698608398,
+     "inactive_mean_dnll": 0.001335029642616569,
+     "throughput": {
+      "tokens_per_s": 1413.649078177695,
+      "ms_per_step": 45.272904703125505,
+      "gflops_per_token": 0.719587328,
+      "policy_gflops_per_token": 0.0,
+      "model_gflops_per_token": 0.719587328,
+      "cache_len": 128,
+      "analytic_gflops_per_token": 0.719587328,
+      "peak_mem_gib": 1.6977171897888184,
+      "kv_buffer_gib": 0.755859375,
+      "weights_gib": 0.6609096527099609,
+      "times_s": [
+       24.07671383900015,
+       23.17972720800026,
+       23.03473475499959
+      ]
+     },
+     "latency": {
+      "tokens_per_s": 33.17369131513105,
+      "ms_per_step": 30.144369238279012,
+      "gflops_per_token": 0.719587328,
+      "policy_gflops_per_token": 0.0,
+      "model_gflops_per_token": 0.719587328,
+      "cache_len": 128,
+      "analytic_gflops_per_token": 0.719587328,
+      "peak_mem_gib": 0.7077760696411133,
+      "kv_buffer_gib": 0.011810302734375,
+      "weights_gib": 0.6609096527099609,
+      "times_s": [
+       15.545505173000493,
+       15.381406362999769,
+       15.433917049998854
+      ]
+     },
+     "R": 1.0
+    },
+    "256": {
+     "Q": 0.5797244094488189,
+     "Acc": 0.5,
+     "Acc_full": 0.8624787775891342,
+     "n_active": 2356,
+     "active_from": 258,
+     "scored_from": 258,
+     "Q_ci95": [
+      0.5568570034163006,
+      0.601883986117997
+     ],
+     "dLL": 62.41891457387902,
+     "dNLL": 2.4511153563929104,
+     "Acc_by_kind": {
+      "NE": {
+       "n": 2356,
+       "Acc": 0.5,
+       "Acc_full": 0.8624787775891342
+      }
+     },
+     "inactive_max_dnll": 0.13330745697021484,
+     "inactive_mean_dnll": 0.0006797850611256805,
+     "throughput": {
+      "tokens_per_s": 853.14997616228,
+      "ms_per_step": 75.01611883984438,
+      "gflops_per_token": 0.731276288,
+      "policy_gflops_per_token": 0.0,
+      "model_gflops_per_token": 0.731276288,
+      "cache_len": 256,
+      "analytic_gflops_per_token": 0.731276288,
+      "peak_mem_gib": 2.46498441696167,
+      "kv_buffer_gib": 1.505859375,
+      "weights_gib": 0.6609096527099609,
+      "times_s": [
+       39.237692486000014,
+       37.42010985000161,
+       38.40825284600032
+      ]
+     },
+     "latency": {
+      "tokens_per_s": 36.952319223506436,
+      "ms_per_step": 27.061900876951483,
+      "gflops_per_token": 0.731276288,
+      "policy_gflops_per_token": 0.0,
+      "model_gflops_per_token": 0.731276288,
+      "cache_len": 256,
+      "analytic_gflops_per_token": 0.731276288,
+      "peak_mem_gib": 0.7198610305786133,
+      "kv_buffer_gib": 0.023529052734375,
+      "weights_gib": 0.6609096527099609,
+      "times_s": [
+       13.945016407998992,
+       13.757240263999847,
+       13.85569324899916
+      ]
+     },
+     "R": 1.0
+    }
+   },
+   "error": null,
+   "score": 0.4939653131962503
+  },
+  "H2O": {
+   "budgets": {
+    "64": {
+     "Q": 0.595437616387337,
+     "Acc": 0.5128307939053729,
+     "Acc_full": 0.8612670408981555,
+     "n_active": 2494,
+     "active_from": 66,
+     "scored_from": 66,
+     "Q_ci95": [
+      0.5709647495361782,
+      0.6185567010309279
+     ],
+     "dLL": 44.68748596764252,
+     "dNLL": 0.8900504474605039,
+     "Acc_by_kind": {
+      "NE": {
+       "n": 2494,
+       "Acc": 0.5128307939053729,
+       "Acc_full": 0.8612670408981555
+      }
+     },
+     "inactive_max_dnll": 1.761855125427246,
+     "inactive_mean_dnll": 0.0029522153812226613,
+     "throughput": {
+      "tokens_per_s": 2935.385373052407,
+      "ms_per_step": 21.802929382811698,
+      "gflops_per_token": 0.716146688,
+      "policy_gflops_per_token": 0.00319488,
+      "model_gflops_per_token": 0.712951808,
+      "cache_len": 57,
+      "analytic_gflops_per_token": 0.712951808,
+      "peak_mem_gib": 1.7082018852233887,
+      "kv_buffer_gib": 0.75,
+      "weights_gib": 0.6609096527099609,
+      "times_s": [
+       11.16309984399959,
+       11.118658305998906,
+       11.210230215001502
+      ]
+     },
+     "latency": {
+      "tokens_per_s": 47.217196908149646,
+      "ms_per_step": 21.178724394530946,
+      "gflops_per_token": 0.716146688,
+      "policy_gflops_per_token": 0.00319488,
+      "model_gflops_per_token": 0.712951808,
+      "cache_len": 57,
+      "analytic_gflops_per_token": 0.712951808,
+      "peak_mem_gib": 0.7080507278442383,
+      "kv_buffer_gib": 0.01171875,
+      "weights_gib": 0.6609096527099609,
+      "times_s": [
+       10.80044666700087,
+       10.913891122998393,
+       10.843506889999844
+      ]
+     },
+     "R": 1.0
+    },
+    "128": {
+     "Q": 0.7853817504655494,
+     "Acc": 0.6764234161988774,
+     "Acc_full": 0.8612670408981555,
+     "n_active": 2494,
+     "active_from": 130,
+     "scored_from": 130,
+     "Q_ci95": [
+      0.7646511627906977,
+      0.804570895522388
+     ],
+     "dLL": 22.76571194445916,
+     "dNLL": 0.30812844630285197,
+     "Acc_by_kind": {
+      "NE": {
+       "n": 2494,
+       "Acc": 0.6764234161988774,
+       "Acc_full": 0.8612670408981555
+      }
+     },
+     "inactive_max_dnll": 6.351967811584473,
+     "inactive_mean_dnll": 0.0015209934109419695,
+     "throughput": {
+      "tokens_per_s": 2908.024439147638,
+      "ms_per_step": 22.008068136717185,
+      "gflops_per_token": 0.725583872,
+      "policy_gflops_per_token": 0.006340608,
+      "model_gflops_per_token": 0.7192432639999999,
+      "cache_len": 128,
+      "analytic_gflops_per_token": 0.719243264,
+      "peak_mem_gib": 1.7212462425231934,
+      "kv_buffer_gib": 0.755859375,
+      "weights_gib": 0.6609096527099609,
+      "times_s": [
+       11.299760402000175,
+       11.268130885999199,
+       11.131007103998854
+      ]
+     },
+     "latency": {
+      "tokens_per_s": 46.99720132171041,
+      "ms_per_step": 21.277862763671607,
+      "gflops_per_token": 0.725583872,
+      "policy_gflops_per_token": 0.006340608,
+      "model_gflops_per_token": 0.7192432639999999,
+      "cache_len": 128,
+      "analytic_gflops_per_token": 0.719243264,
+      "peak_mem_gib": 0.7081537246704102,
+      "kv_buffer_gib": 0.011810302734375,
+      "weights_gib": 0.6609096527099609,
+      "times_s": [
+       10.859924460000911,
+       10.929263549000098,
+       10.894265734999863
+      ]
+     },
+     "R": 1.0
+    },
+    "256": {
+     "Q": 0.9247047244094488,
+     "Acc": 0.7975382003395586,
+     "Acc_full": 0.8624787775891342,
+     "n_active": 2356,
+     "active_from": 258,
+     "scored_from": 258,
+     "Q_ci95": [
+      0.9108341323106424,
+      0.9402610441767069
+     ],
+     "dLL": 5.796591907532503,
+     "dNLL": 0.06755842962795786,
+     "Acc_by_kind": {
+      "NE": {
+       "n": 2356,
+       "Acc": 0.7975382003395586,
+       "Acc_full": 0.8624787775891342
+      }
+     },
+     "inactive_max_dnll": 0.8525501489639282,
+     "inactive_mean_dnll": 0.0006986803635584822,
+     "throughput": {
+      "tokens_per_s": 1989.8966303347227,
+      "ms_per_step": 32.162474685549114,
+      "gflops_per_token": 0.741260288,
+      "policy_gflops_per_token": 0.010263552,
+      "model_gflops_per_token": 0.730996736,
+      "cache_len": 256,
+      "analytic_gflops_per_token": 0.730996736,
+      "peak_mem_gib": 2.488513469696045,
+      "kv_buffer_gib": 1.505859375,
+      "weights_gib": 0.6609096527099609,
+      "times_s": [
+       17.169309340000837,
+       16.467187039001146,
+       15.907156268000108
+      ]
+     },
+     "latency": {
+      "tokens_per_s": 48.2656377003026,
+      "ms_per_step": 20.718673732424975,
+      "gflops_per_token": 0.741260288,
+      "policy_gflops_per_token": 0.010263552,
+      "model_gflops_per_token": 0.730996736,
+      "cache_len": 256,
+      "analytic_gflops_per_token": 0.730996736,
+      "peak_mem_gib": 0.7202386856079102,
+      "kv_buffer_gib": 0.023529052734375,
+      "weights_gib": 0.6609096527099609,
+      "times_s": [
+       10.546156342999893,
+       10.704486176999126,
+       10.607960951001587
+      ]
+     },
+     "R": 1.0
+    }
+   },
+   "error": null,
+   "score": 0.7685080304207785
+  },
+  "student": {
+   "budgets": {
+    "64": {
+     "Q": 0.6429236499068901,
+     "Acc": 0.553728949478749,
+     "Acc_full": 0.8612670408981555,
+     "n_active": 2494,
+     "active_from": 66,
+     "scored_from": 66,
+     "Q_ci95": [
+      0.6202709014479215,
+      0.6658964879852126
+     ],
+     "dLL": 40.383352759291974,
+     "dNLL": 0.7975540923244328,
+     "Acc_by_kind": {
+      "NE": {
+       "n": 2494,
+       "Acc": 0.553728949478749,
+       "Acc_full": 0.8612670408981555
+      }
+     },
+     "inactive_max_dnll": 4.0431952476501465,
+     "inactive_mean_dnll": 0.0030290655113310336,
+     "throughput": {
+      "tokens_per_s": 2899.1422766453,
+      "ms_per_step": 22.075494712890276,
+      "gflops_per_token": 0.716146688,
+      "policy_gflops_per_token": 0.00319488,
+      "model_gflops_per_token": 0.712951808,
+      "cache_len": 57,
+      "analytic_gflops_per_token": 0.712951808,
+      "peak_mem_gib": 1.7082018852233887,
+      "kv_buffer_gib": 0.75,
+      "weights_gib": 0.6609096527099609,
+      "times_s": [
+       11.24177699699976,
+       11.302653292999821,
+       11.30340458200044
+      ]
+     },
+     "latency": {
+      "tokens_per_s": 47.18054115138001,
+      "ms_per_step": 21.19517868164067,
+      "gflops_per_token": 0.716146688,
+      "policy_gflops_per_token": 0.00319488,
+      "model_gflops_per_token": 0.712951808,
+      "cache_len": 57,
+      "analytic_gflops_per_token": 0.712951808,
+      "peak_mem_gib": 0.7080507278442383,
+      "kv_buffer_gib": 0.01171875,
+      "weights_gib": 0.6609096527099609,
+      "times_s": [
+       10.833066208999298,
+       10.867280744998425,
+       10.851931485000023
+      ]
+     },
+     "R": 1.0
+    },
+    "128": {
+     "Q": 0.8133147113594041,
+     "Acc": 0.7004811547714515,
+     "Acc_full": 0.8612670408981555,
+     "n_active": 2494,
+     "active_from": 130,
+     "scored_from": 130,
+     "Q_ci95": [
+      0.7946803546430238,
+      0.8323297823066235
+     ],
+     "dLL": 18.991307724086507,
+     "dNLL": 0.22031468991211303,
+     "Acc_by_kind": {
+      "NE": {
+       "n": 2494,
+       "Acc": 0.7004811547714515,
+       "Acc_full": 0.8612670408981555
+      }
+     },
+     "inactive_max_dnll": 5.863696098327637,
+     "inactive_mean_dnll": 0.0015420387551626777,
+     "throughput": {
+      "tokens_per_s": 2903.111339427551,
+      "ms_per_step": 22.045313636720465,
+      "gflops_per_token": 0.725583872,
+      "policy_gflops_per_token": 0.006340608,
+      "model_gflops_per_token": 0.7192432639999999,
+      "cache_len": 128,
+      "analytic_gflops_per_token": 0.719243264,
+      "peak_mem_gib": 1.7212462425231934,
+      "kv_buffer_gib": 0.755859375,
+      "weights_gib": 0.6609096527099609,
+      "times_s": [
+       11.287200582000878,
+       11.521401328998763,
+       11.153042651998476
+      ]
+     },
+     "latency": {
+      "tokens_per_s": 46.9323766594679,
+      "ms_per_step": 21.30725250195198,
+      "gflops_per_token": 0.725583872,
+      "policy_gflops_per_token": 0.006340608,
+      "model_gflops_per_token": 0.7192432639999999,
+      "cache_len": 128,
+      "analytic_gflops_per_token": 0.719243264,
+      "peak_mem_gib": 0.7081537246704102,
+      "kv_buffer_gib": 0.011810302734375,
+      "weights_gib": 0.6609096527099609,
+      "times_s": [
+       10.972162099998968,
+       10.898854068000219,
+       10.909313280999413
+      ]
+     },
+     "R": 1.0
+    },
+    "256": {
+     "Q": 0.9281496062992126,
+     "Acc": 0.8005093378607809,
+     "Acc_full": 0.8624787775891342,
+     "n_active": 2356,
+     "active_from": 258,
+     "scored_from": 258,
+     "Q_ci95": [
+      0.9148514851485149,
+      0.9428989751098097
+     ],
+     "dLL": 5.79340681137204,
+     "dNLL": 0.06895890880594047,
+     "Acc_by_kind": {
+      "NE": {
+       "n": 2356,
+       "Acc": 0.8005093378607809,
+       "Acc_full": 0.8624787775891342
+      }
+     },
+     "inactive_max_dnll": 0.8556721210479736,
+     "inactive_mean_dnll": 0.0007063441129024257,
+     "throughput": {
+      "tokens_per_s": 1986.4360685692952,
+      "ms_per_step": 32.218504794919056,
+      "gflops_per_token": 0.741260288,
+      "policy_gflops_per_token": 0.010263552,
+      "model_gflops_per_token": 0.730996736,
+      "cache_len": 256,
+      "analytic_gflops_per_token": 0.730996736,
+      "peak_mem_gib": 2.488513469696045,
+      "kv_buffer_gib": 1.505859375,
+      "weights_gib": 0.6609096527099609,
+      "times_s": [
+       17.281178279001324,
+       16.495874454998557,
+       15.876089243000024
+      ]
+     },
+     "latency": {
+      "tokens_per_s": 48.332149712653646,
+      "ms_per_step": 20.69016184765715,
+      "gflops_per_token": 0.741260288,
+      "policy_gflops_per_token": 0.010263552,
+      "model_gflops_per_token": 0.730996736,
+      "cache_len": 256,
+      "analytic_gflops_per_token": 0.730996736,
+      "peak_mem_gib": 0.7202386856079102,
+      "kv_buffer_gib": 0.023529052734375,
+      "weights_gib": 0.6609096527099609,
+      "times_s": [
+       10.584960829999545,
+       10.593362866000462,
+       10.64696424199974
+      ]
+     },
+     "R": 1.0
+    }
+   },
+   "error": null,
+   "score": 0.7947959891885022
+  }
+ },
+ "full_cache_accuracy": 0.8612670408981555,
+ "full_cache": {
+  "throughput": {
+   "tokens_per_s": 2192.7645905036975,
+   "ms_per_step": 29.186899623045548,
+   "gflops_per_token": 0.747849728,
+   "policy_gflops_per_token": 0.0,
+   "model_gflops_per_token": 0.747849728,
+   "cache_len": 672,
+   "analytic_gflops_per_token": 0.747849728,
+   "peak_mem_gib": 4.972514629364014,
+   "kv_buffer_gib": 3.9375,
+   "weights_gib": 0.6609096527099609,
+   "times_s": [
+    14.710048537999683,
+    15.808188773000438,
+    14.94369260699932
+   ]
+  },
+  "latency": {
+   "tokens_per_s": 66.56566517012476,
+   "ms_per_step": 15.022759818357656,
+   "gflops_per_token": 0.747849728,
+   "policy_gflops_per_token": 0.0,
+   "model_gflops_per_token": 0.747849728,
+   "cache_len": 672,
+   "analytic_gflops_per_token": 0.747849728,
+   "peak_mem_gib": 0.7611379623413086,
+   "kv_buffer_gib": 0.0615234375,
+   "weights_gib": 0.6609096527099609,
+   "times_s": [
+    7.69165302699912,
+    7.583987265001269,
+    7.696519532999446
+   ]
+  }
+ },
+ "vanilla": {
+  "tokens_per_s": 49.77802293730037,
+  "ms_per_step": 1285.7079535001503,
+  "gflops_per_token": 450.369849344,
+  "policy_gflops_per_token": 0.0,
+  "analytic_gflops_per_token": 450.369849344,
+  "peak_mem_gib": 1.6786589622497559,
+  "context": 416,
+  "times_s": [
+   4.918172895999305,
+   5.142831814000601,
+   5.355311837000045
+  ]
+ }
+}
